@@ -9,13 +9,12 @@ sweep(){
 
 plot(){
   TRAFFIC=$1
-  ROUTING=$2
   TOPOLOGY="lab2_mesh8x8"
   python3 utils/read_stats.py \
     logs/task_c_sweep_"$TRAFFIC"_dor_"$TOPOLOGY".log \
-    logs/task_c_sweep_"$TRAFFIC"_rmin_"$TOPOLOGY".log \
-    logs/task_c_sweep_"$TRAFFIC"_"$ROUTING"_"$TOPOLOGY".log \
-    --plot latency --out plots/task_c_sweep_"$TRAFFIC"_"$ROUTING"_"$TOPOLOGY".png
+    logs/task_c_sweep_"$TRAFFIC"_escape_vc_random_"$TOPOLOGY".log \
+    logs/task_c_sweep_"$TRAFFIC"_escape_vc_prio_credits_"$TOPOLOGY".log \
+    --plot latency --out plots/task_c_sweep_"$TRAFFIC"_"$TOPOLOGY".png
 }
 
 run_flits(){
@@ -70,49 +69,53 @@ check_deadlock(){
   echo "[Deadlock check] $ROUTING"
   grep -E -m 1 "Possible network deadlock" logs/task_c_run_"$TRAFFIC"_"$INJECTION_RATE"_"$ROUTING"_"$TOPOLOGY".log
 }
-## Check hop count
-#run "uniform" "dor" 0.05 &
-#run "uniform" $1    0.05 &
-#wait
-#hop_count "uniform" "dor" 0.05
-#hop_count "uniform" $1 0.05
-#
-##Check deadlock
-#run "uniform" $1 0.3
-#check_deadlock "uniform" $1 0.3
+echo "[ Checking hop count... ]"
+run "uniform" "dor" 0.05 &
+run "uniform" "escape_vc_random" 0.05 &
+run "uniform" "escape_vc_prio_credits" 0.05 &
+wait
+hop_count "uniform" "dor" 0.05
+hop_count "uniform" "escape_vc_random" 0.05
+hop_count "uniform" "escape_vc_prio_credits" 0.05
 
-# Run sweep
-#sweep "uniform"   $1 &
-#sweep "transpose" $1 &
-#sweep "tornado"   $1 &
-#sweep "neighbor"  $1 &
-#wait
-echo "Sweep $1 complete!"
+echo "[ Checking for deadlocks... ]"
+run "uniform" "escape_vc_random" 0.3 &
+run "uniform" "escape_vc_prio_credits" 0.3 &
+wait
+check_deadlock "uniform" "escape_vc_random" 0.3
+check_deadlock "uniform" "escape_vc_prio_credits" 0.3
 
-#sweep "uniform"   "dor" &
-#sweep "transpose" "dor" &
-#sweep "tornado"   "dor" &
-#sweep "neighbor"  "dor" &
-#wait
-echo "Sweep dor complete!"
+echo "[ Running sweep for escape_vc_random... ]"
+sweep "uniform"   "escape_vc_random" &
+sweep "transpose" "escape_vc_random" &
+sweep "tornado"   "escape_vc_random" &
+sweep "neighbor"  "escape_vc_random" &
+wait
 
-#sweep "uniform"   "rmin" &
-#sweep "transpose" "rmin" &
-#sweep "tornado"   "rmin" &
-#sweep "neighbor"  "rmin" &
-#wait
-echo "Sweep rmin complete!"
+echo "[ Running sweep for dor... ]"
+sweep "uniform"   "dor" &
+sweep "transpose" "dor" &
+sweep "tornado"   "dor" &
+sweep "neighbor"  "dor" &
+wait
 
-plot "uniform" $1
-plot "transpose" $1
-plot "tornado" $1
-plot "neighbor" $1
+echo "[ Running sweep for escape_vc_prio_credits... ]"
+sweep "uniform"   "escape_vc_prio_credits" &
+sweep "transpose" "escape_vc_prio_credits" &
+sweep "tornado"   "escape_vc_prio_credits" &
+sweep "neighbor"  "escape_vc_prio_credits" &
+wait
 
-# Run with set injection rate 
-#run_flits "uniform"   $1 0.15  & 
-#run_flits "transpose" $1 0.12  &
-#run_flits "tornado"   $1 0.12  &
-#run_flits "neighbor"  $1 0.4   &
-#wait
-echo "Run $1 complete!"
-link_maps  $1
+echo "[ Plotting latencies... ]"
+plot "uniform" 
+plot "transpose"
+plot "tornado"
+plot "neighbor"
+
+echo "[ Running with set injection rates... ]"
+run_flits "uniform"   "escape_vc_prio_credits" 0.15  & 
+run_flits "transpose" "escape_vc_prio_credits" 0.12  &
+run_flits "tornado"   "escape_vc_prio_credits" 0.12  &
+run_flits "neighbor"  "escape_vc_prio_credits" 0.4   &
+wait
+link_maps "escape_vc_prio_credits"

@@ -1942,28 +1942,43 @@ void rmin_mesh( const Router *r, const Flit *f, int in_channel,
   // your code: choose out_port
   int dx = tx - cx;
   int dy = ty - cy;
-  int avail_ports[2] = {-1, -1};
+  int x_port = -1; 
+  int y_port = -1; 
+
   if (dx > 0) {
-    avail_ports[0] = 0; // (+x)
+    x_port = 0; // (+x)
   } else if (dx < 0) {
-    avail_ports[0] = 1; // (-x)
+    x_port = 1; // (-x)
   }
+
   if (dy > 0) {
-    avail_ports[1] = 2; // (+y)
+    y_port = 2; // (+y)
   } else if (dy < 0) {
-    avail_ports[1] = 3; // (-y)
+    y_port = 3; // (-y)
   }
-  if (avail_ports[0] == -1) {
-    out_port = avail_ports[1]; // at dest x
-  } else if (avail_ports[1] == -1) {
-    out_port = avail_ports[0]; // at dest y
+
+  if (x_port == -1) {
+    // at dest x -> always go y
+    outputs->AddRange( y_port, 1, gNumVCs-1 , 1); 
+    return;
+  }
+  if (y_port == -1) {
+    // at dest y -> always go x
+    outputs->AddRange( x_port, 1, gNumVCs-1 , 1); 
+    return;
+  }
+
+  // Go either x or y
+  if (RandomInt(1) == 1) {
+    out_port = x_port;
   } else {
-    out_port = avail_ports[RandomInt(1)]; // take either x or y dir
+    out_port = y_port;
   }
-  outputs->AddRange( out_port, 0, gNumVCs-1 );
+
+  outputs->AddRange( out_port, 1, gNumVCs-1 , 1); 
 }
 
-void escape_vc_mesh( const Router *r, const Flit *f, int in_channel,
+void escape_vc_random_mesh( const Router *r, const Flit *f, int in_channel,
                 OutputSet *outputs, bool inject )
 {
   outputs->Clear( );
@@ -1982,32 +1997,157 @@ void escape_vc_mesh( const Router *r, const Flit *f, int in_channel,
   // your code: choose out_port
   int dx = tx - cx;
   int dy = ty - cy;
-  int rmin_port[2] = {-1, -1};
+  int x_port = -1; 
+  int y_port = -1; 
   int dor_port = -1; // dor YX
+
   if (dx > 0) {
-    rmin_port[0] = 0; // (+x)
-    dor_port = 0;
+    x_port = 0; // (+x)
+    dor_port = x_port;
   } else if (dx < 0) {
-    rmin_port[0] = 1; // (-x)
-    dor_port = 1;
+    x_port = 1; // (-x)
+    dor_port = x_port;
   }
+
   if (dy > 0) {
-    rmin_port[1] = 2; // (+y)
-    dor_port = 2;
+    y_port = 2; // (+y)
+    dor_port = y_port;
   } else if (dy < 0) {
-    rmin_port[1] = 3; // (-y)
-    dor_port = 3;
+    y_port = 3; // (-y)
+    dor_port = y_port;
   }
-  if (rmin_port[0] == -1) {
-    out_port = rmin_port[1]; // at dest x
-  } else if (rmin_port[1] == -1) {
-    out_port = rmin_port[0]; // at dest y
+
+  // Escape VC using dor YX
+  outputs->AddRange( dor_port, 0, 0 , 0); // NOTE: 0 is lowest priority
+
+  if (x_port == -1) {
+    // at dest x -> always go y
+    outputs->AddRange( y_port, 1, gNumVCs-1 , 1); 
+    return;
+  }
+  if (y_port == -1) {
+    // at dest y -> always go x
+    outputs->AddRange( x_port, 1, gNumVCs-1 , 1); 
+    return;
+  }
+
+  // Go either x or y
+  if (RandomInt(1) == 1) {
+    out_port = x_port;
   } else {
-    out_port = rmin_port[RandomInt(1)]; // take either x or y dir
+    out_port = y_port;
   }
-  outputs->AddRange( out_port, 1, gNumVCs-1 , 1); // note: lowest prio == 0
-  outputs->AddRange( dor_port, 0, 0 , 0); // Escape VC
+
+  outputs->AddRange( out_port, 1, gNumVCs-1 , 1); 
 }
+
+void escape_vc_prio_credits_mesh( const Router *r, const Flit *f, int in_channel,
+                OutputSet *outputs, bool inject )
+{
+  outputs->Clear( );
+  if ( inject ) {                            // at the source: any VC
+    outputs->AddRange( -1, 0, gNumVCs-1 );
+    return;
+  }
+  int cur = r->GetID( );
+  if ( cur == f->dest ) {                    // arrived: eject
+    outputs->AddRange( 2*gN, 0, gNumVCs-1 );
+    return;
+  }
+  int cx = cur % gK,     cy = cur / gK;      // this router
+  int tx = f->dest % gK, ty = f->dest / gK;  // destination
+  // your code: choose out_port
+  int dx = tx - cx;
+  int dy = ty - cy;
+  int x_port = -1;
+  int y_port = -1;
+  int dor_port = -1; // dor YX
+
+  if (dx > 0) {
+    x_port = 0; // (+x)
+    dor_port = x_port;
+  } else if (dx < 0) {
+    x_port = 1; // (-x)
+    dor_port = x_port;
+  }
+
+  if (dy > 0) {
+    y_port = 2; // (+y)
+    dor_port = y_port;
+  } else if (dy < 0) {
+    y_port = 3; // (-y)
+    dor_port = y_port;
+  }
+
+  // Escape VC using dor YX
+  outputs->AddRange( dor_port, 0, 0 , 0); // NOTE: 0 is lowest priority
+
+  if (x_port == -1) {
+    // at dest x -> always go y
+    outputs->AddRange( y_port, 1, gNumVCs-1 , 1); 
+    return;
+  }
+  if (y_port == -1) {
+    // at dest y -> always go x
+    outputs->AddRange( x_port, 1, gNumVCs-1 , 1); 
+    return;
+  }
+  if (r->GetUsedCredit(y_port) < r->GetUsedCredit(x_port)) {
+    // x more congested than y 
+    // -> prefer going y
+    outputs->AddRange( x_port, 1, gNumVCs-1 , 1); 
+    outputs->AddRange( y_port, 1, gNumVCs-1 , 2); 
+    return;
+  }
+  if (r->GetUsedCredit(x_port) < r->GetUsedCredit(y_port)) {
+    // y more congested than x
+    // -> prefer going x
+    outputs->AddRange( x_port, 1, gNumVCs-1 , 2); 
+    outputs->AddRange( y_port, 1, gNumVCs-1 , 1); 
+    return;
+  }
+
+  // x,y equally congested -> randomize priority.
+  int prio = RandomInt(1);
+  outputs->AddRange( x_port, 1, gNumVCs-1 , prio); 
+  outputs->AddRange( y_port, 1, gNumVCs-1 , !prio); 
+}
+
+/*
+    
+  >Be ready to explain why your algorithm cannot deadlock,
+    VC 0 is deadlock-free (uses dor YX), so in the case of a dead-
+    lock on other channels, packets can always take VC 0.
+
+  >and whether it would still be deadlock-free with 1 VC;
+    The single VC is used as the escape VC, so the whole algorithm
+    becomes just dor YX in this case (deadlock-free).
+
+  >why your selection is better than random where it is,
+    Prioritizing by available credits has a higher saturation throughput
+    than random selection in all the tested cases. This is due to better
+    load balancing, as we prefer to choose the least congested channel.
+    (We might be unlucky in our random selection and not perfectly balacing
+    the load)
+
+  >and why not where it is not;
+    Random selection seems to handle the transpose traffic pattern better 
+    for loads 0,20-0,29. The routing for perfect load balancing for transpose 
+    on a 8x8 mesh is most likely not sending packets from a single router 
+    evenly in the x/y-direction (which 'escape_vc_prio_credits_mesh' achieves).
+
+  >and why your algorithm beats XY on some patterns and loses on others, from
+  >the turns or the VCs it restricts. 
+    Escape VC beats XY only in the transpose traffic pattern, this is due to 
+    improved load balancing for this pattern. (XY has critical bottlenecks at corners)
+    In the other cases, when we start to encouter deadlocks that needs to be resolved
+    by the escape VC, we become limited by using a single VC.
+
+      // In the neighbor traffic pattern it loses by a lot. This could be explained
+      // by dor almost perfectly balances the neigbour traffic (x+;y+). Due to the initial random nature
+      // of the escape VC algorithm, the initial imperfect routes affects the following routes 
+      // (butterfly-effect-like).
+*/
 
 //=============================================================
 
@@ -2097,5 +2237,6 @@ void InitializeRoutingMap( const Configuration & config )
   // ===================================================
   // DAT575
   gRoutingFunctionMap["rmin_mesh"] = &rmin_mesh;
-  gRoutingFunctionMap["escape_vc_mesh"] = &escape_vc_mesh;
+  gRoutingFunctionMap["escape_vc_random_mesh"] = &escape_vc_random_mesh;
+  gRoutingFunctionMap["escape_vc_prio_credits_mesh"] = &escape_vc_prio_credits_mesh;
 }
