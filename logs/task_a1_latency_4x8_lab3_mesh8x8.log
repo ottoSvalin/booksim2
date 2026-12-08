@@ -344,7 +344,7 @@ Injected packet size average = 5 (1 samples)
 Accepted packet size average = 5 (1 samples)
 Hops average = 6.24431 (1 samples)
 results:0,uniform,0,0.0005,11,37.2683,81,11,37.2628,81,7,33.2367,77,0,0.0387692,4,0.00022,0.000507813,0.00074,0.0003,0.000507813,0.0007,0.0011,0.00253906,0.0037,0.0015,0.00253906,0.0035,5,5,6.24431
-Total run time 0.866911
+Total run time 0.846574
 SWEEP: Simulation run succeeded.
 SWEEP: Zero-load latency is 37.2683.
 SWEEP: Sweeping with initial step size 0.05
@@ -630,7 +630,7 @@ Injected packet size average = 5.00052 (1 samples)
 Accepted packet size average = 5.00037 (1 samples)
 Hops average = 6.25026 (1 samples)
 results:0,uniform,0,0.01,11,37.9341,87,11,37.8321,87,7,33.5806,83,0,0.505617,13,0.00886667,0.00992083,0.0114,0.00863333,0.00992865,0.0119667,0.0443333,0.0496094,0.057,0.0431667,0.0496469,0.0598333,5.00052,5.00037,6.25026
-Total run time 2.13979
+Total run time 1.99683
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 37.9341.
 SWEEP: Simulating for injection rate 0.1...
@@ -915,7 +915,7 @@ Injected packet size average = 5.00026 (1 samples)
 Accepted packet size average = 5.00008 (1 samples)
 Hops average = 6.23209 (1 samples)
 results:0,uniform,0,0.02,11,38.7514,93,11,38.5358,93,7,33.9483,89,0,1.10772,20,0.0181333,0.0200083,0.0220667,0.0180667,0.020013,0.0220667,0.0906667,0.100047,0.110333,0.0903333,0.100067,0.110333,5.00026,5.00008,6.23209
-Total run time 3.44965
+Total run time 3.27992
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 38.7514.
 SWEEP: Simulating for injection rate 0.15...
@@ -1200,7 +1200,7 @@ Injected packet size average = 5.00009 (1 samples)
 Accepted packet size average = 4.99962 (1 samples)
 Hops average = 6.24783 (1 samples)
 results:0,uniform,0,0.03,11,40.1028,104,11,39.7567,99,7,34.7716,95,0,1.86972,27,0.0279333,0.0300474,0.0318333,0.0275,0.0300531,0.032,0.139667,0.15024,0.159167,0.1375,0.150254,0.16,5.00009,4.99962,6.24783
-Total run time 4.93478
+Total run time 4.53671
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 40.1028.
 SWEEP: Simulating for injection rate 0.2...
@@ -1485,7 +1485,7 @@ Injected packet size average = 4.99997 (1 samples)
 Accepted packet size average = 4.99982 (1 samples)
 Hops average = 6.25632 (1 samples)
 results:0,uniform,0,0.04,11,41.9456,141,11,41.4441,141,7,35.9685,137,0,2.77563,35,0.0379333,0.0399766,0.0432333,0.0370667,0.0399802,0.0437667,0.189733,0.199882,0.216033,0.185333,0.199894,0.218833,4.99997,4.99982,6.25632
-Total run time 5.95043
+Total run time 5.87266
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 41.9456.
 SWEEP: Simulating for injection rate 0.25...
@@ -1770,7 +1770,7 @@ Injected packet size average = 5.00008 (1 samples)
 Accepted packet size average = 4.99991 (1 samples)
 Hops average = 6.25093 (1 samples)
 results:0,uniform,0,0.05,11,44.5943,172,11,43.931,166,7,37.8461,162,0,3.88015,37,0.0470333,0.0498984,0.0521333,0.0472667,0.0498969,0.0538,0.235167,0.249496,0.260667,0.236333,0.24948,0.2691,5.00008,4.99991,6.25093
-Total run time 7.54757
+Total run time 7.38402
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 44.5943.
 SWEEP: Simulating for injection rate 0.3...
@@ -2055,7 +2055,7 @@ Injected packet size average = 4.99996 (1 samples)
 Accepted packet size average = 5.0003 (1 samples)
 Hops average = 6.23927 (1 samples)
 results:0,uniform,0,0.06,11,49.0647,205,11,48.2124,196,7,41.4162,192,0,5.19537,70,0.0569333,0.0598755,0.0631333,0.0574333,0.059876,0.0627,0.284533,0.299375,0.315667,0.287033,0.299398,0.3135,4.99996,5.0003,6.23927
-Total run time 9.09972
+Total run time 9.21949
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 49.0647.
 SWEEP: Simulating for injection rate 0.35...
@@ -2340,7 +2340,7 @@ Injected packet size average = 5.0001 (1 samples)
 Accepted packet size average = 5.00016 (1 samples)
 Hops average = 6.24939 (1 samples)
 results:0,uniform,0,0.07,11,58.4539,313,11,57.3722,313,7,49.8342,309,0,6.63308,65,0.066,0.0696865,0.0721,0.0664,0.0696922,0.0746,0.330033,0.348439,0.3605,0.3319,0.348472,0.373,5.0001,5.00016,6.24939
-Total run time 11.1156
+Total run time 10.9707
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 58.4539.
 SWEEP: Simulating for injection rate 0.4...
@@ -2759,7 +2759,7 @@ Injected packet size average = 5.00001 (1 samples)
 Accepted packet size average = 4.99987 (1 samples)
 Hops average = 6.25222 (1 samples)
 results:0,uniform,0,0.08,11,196.877,5007,11,106.911,1169,7,98.3515,1163,0,7.91846,79,0.0775571,0.0799386,0.0839286,0.0779143,0.0799426,0.0823,0.387814,0.399694,0.4197,0.389514,0.399703,0.411471,5.00001,4.99987,6.25222
-Total run time 24.1912
+Total run time 24.2495
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 196.877.
 SWEEP: Adding 4 intermediate step(s)...
@@ -3046,7 +3046,7 @@ Injected packet size average = 5.00012 (1 samples)
 Accepted packet size average = 4.99996 (1 samples)
 Hops average = 6.25567 (1 samples)
 results:0,uniform,0,0.072,11,61.3364,358,11,60.1821,358,7,52.5438,354,0,6.90929,66,0.0678333,0.0716443,0.0751667,0.0685333,0.0716516,0.0762333,0.339167,0.35823,0.375833,0.342967,0.358255,0.381,5.00012,4.99996,6.25567
-Total run time 11.3765
+Total run time 11.7087
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 61.3364.
 SWEEP: Simulating for injection rate 0.37...
@@ -3363,7 +3363,7 @@ Injected packet size average = 5.00003 (1 samples)
 Accepted packet size average = 4.99975 (1 samples)
 Hops average = 6.24466 (1 samples)
 results:0,uniform,0,0.074,11,65.1144,449,11,63.86,449,7,56.064,437,0,7.15632,69,0.0707,0.0737508,0.076625,0.071675,0.0737605,0.076825,0.3535,0.368756,0.38315,0.3583,0.368784,0.38415,5.00003,4.99975,6.24466
-Total run time 13.708
+Total run time 14.315
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 65.1144.
 SWEEP: Simulating for injection rate 0.38...
@@ -3648,7 +3648,7 @@ Injected packet size average = 5.00014 (1 samples)
 Accepted packet size average = 4.99948 (1 samples)
 Hops average = 6.25482 (1 samples)
 results:0,uniform,0,0.076,11,71.9084,756,11,69.9563,588,7,61.9984,584,0,7.42764,95,0.0713,0.0756302,0.0792,0.0719333,0.0756479,0.0804667,0.3565,0.378162,0.396067,0.359667,0.378201,0.402333,5.00014,4.99948,6.25482
-Total run time 12.2433
+Total run time 12.5801
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 71.9084.
 SWEEP: Simulating for injection rate 0.39...
@@ -4061,7 +4061,7 @@ Injected packet size average = 4.99999 (1 samples)
 Accepted packet size average = 5 (1 samples)
 Hops average = 6.25078 (1 samples)
 results:0,uniform,0,0.078,11,86.4028,1069,11,81.3953,699,7,73.2192,695,0,7.69139,69,0.0760714,0.0779156,0.0801571,0.0759286,0.0779078,0.0803571,0.3803,0.389577,0.400757,0.3797,0.389539,0.401757,4.99999,5,6.25078
-Total run time 21.8153
+Total run time 22.748
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 86.4028.
 SWEEP: Done adding intermediate steps.
@@ -4156,7 +4156,7 @@ throughput change = 1
 Average latency for class 0 exceeded 500 cycles. Aborting simulation.
 Too many sample periods needed to converge
 Simulation unstable, ending ...
-Total run time 2.49044
+Total run time 2.44985
 SWEEP: Simulation run failed.
 SWEEP: Reducing step size.
 SWEEP: New step size is 0.025.
@@ -4283,7 +4283,7 @@ throughput change = 0.00475547
 Average latency for class 0 exceeded 500 cycles. Aborting simulation.
 Too many sample periods needed to converge
 Simulation unstable, ending ...
-Total run time 5.08396
+Total run time 5.06393
 SWEEP: Simulation run failed.
 SWEEP: Reducing step size.
 SWEEP: New step size is 0.0125.
@@ -4442,7 +4442,7 @@ throughput change = 0.00269292
 Average latency for class 0 exceeded 500 cycles. Aborting simulation.
 Too many sample periods needed to converge
 Simulation unstable, ending ...
-Total run time 7.40384
+Total run time 7.44346
 SWEEP: Simulation run failed.
 SWEEP: Reducing step size.
 SWEEP: New step size is 0.00625.
@@ -4666,7 +4666,7 @@ throughput change = 0.0014688
 Average latency for class 0 exceeded 500 cycles. Aborting simulation.
 Too many sample periods needed to converge
 Simulation unstable, ending ...
-Total run time 12.4838
+Total run time 12.4458
 SWEEP: Simulation run failed.
 SWEEP: Reducing step size.
 SWEEP: New step size is 0.003125.
@@ -5098,7 +5098,7 @@ Injected packet size average = 4.99994 (1 samples)
 Accepted packet size average = 4.99979 (1 samples)
 Hops average = 6.24613 (1 samples)
 results:0,uniform,0,0.080625,11,316.696,7984,11,120.159,1216,7,110.876,1192,0,7.95522,74,0.0767143,0.0804337,0.0826571,0.0784,0.0804502,0.0827571,0.3836,0.402164,0.413257,0.392029,0.402234,0.413686,4.99994,4.99979,6.24613
-Total run time 26.4213
+Total run time 28.0388
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 316.696.
 SWEEP: Interval too small to refine.
@@ -5541,7 +5541,7 @@ Injected packet size average = 5.00005 (1 samples)
 Accepted packet size average = 4.99994 (1 samples)
 Hops average = 6.24569 (1 samples)
 results:0,uniform,0,0.0809376,11,476.082,9136,11,123.636,1353,7,114.187,1349,0,7.96174,75,0.0734286,0.0805243,0.0836857,0.0785714,0.0805342,0.0828143,0.367143,0.402626,0.418457,0.392857,0.402666,0.414,5.00005,4.99994,6.24569
-Total run time 27.7905
+Total run time 27.8563
 SWEEP: Simulation run succeeded.
 SWEEP: Latency is 476.082.
 SWEEP: Interval too small to refine.
