@@ -35,6 +35,7 @@
 #include "roundrobin_arb.hpp"
 #include "matrix_arb.hpp"
 #include "tree_arb.hpp"
+#include "my_arb.hpp"
 
 #include <limits>
 #include <cassert>
@@ -94,6 +95,8 @@ Arbiter *Arbiter::NewArbiter( Module *parent, const string& name,
   Arbiter *a = NULL;
   if(arb_type == "round_robin") {
     a = new RoundRobinArbiter( parent, name, size );
+  } else if(arb_type == "my") {
+    a = new MyArbiter( parent, name, size );
   } else if(arb_type == "matrix") {
     a = new MatrixArbiter( parent, name, size );
   } else if(arb_type.substr(0, 5) == "tree(") {
