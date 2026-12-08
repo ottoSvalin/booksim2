@@ -92,6 +92,8 @@ sweep_latency_hotspot_b1(){
     num_vcs=$NUM_VCS vc_buf_size=$VC_BUF_SIZE \
     traffic="hotspot(0)" sample_period=20000 \
     priority=$ARBITER \
+    vc_allocator=separable_input_first \
+    sw_allocator=separable_input_first \
     > logs/task_b1_latency_hotspot_"$ARBITER"_$TOPOLOGY.log
 }
 sweep_throughput_b1(){
@@ -109,6 +111,8 @@ sweep_throughput_b1(){
     num_vcs=$NUM_VCS vc_buf_size=$VC_BUF_SIZE \
     traffic="hotspot(0)" sample_period=20000 \
     priority=$ARBITER \
+    vc_allocator=separable_input_first \
+    sw_allocator=separable_input_first \
     > logs/task_b1_throughput_hotspot_"$ARBITER"_$TOPOLOGY.log
 }
 run_hotspot_b1(){
@@ -126,6 +130,8 @@ run_hotspot_b1(){
     injection_rate=0.05 sim_type=throughput \
     pair_stats=1 stats_out=logs/stats_task_b1_run_"$ARBITER"_"$TOPOLOGY".txt \
     priority=$ARBITER \
+    vc_allocator=separable_input_first \
+    sw_allocator=separable_input_first \
     > logs/task_b1_run_"$ARBITER"_"$TOPOLOGY".log
 }
 sweep_latency_ur_b1(){
@@ -141,6 +147,8 @@ sweep_latency_ur_b1(){
     speculative=$SPECULATIVE routing_delay=$NO_LOOKAHEAD \
     num_vcs=$NUM_VCS vc_buf_size=$VC_BUF_SIZE \
     priority=$ARBITER \
+    vc_allocator=separable_input_first \
+    sw_allocator=separable_input_first \
     > logs/task_b1_latency_ur_"$ARBITER"_$TOPOLOGY.log
 }
 plot_througput_b1(){
@@ -213,36 +221,36 @@ map_b1(){
 
 
 
-#echo " [ TASK B1: Sweeping hotspot latencies... ] "
-#sweep_latency_hotspot_b1 "none" &
-#sweep_latency_hotspot_b1 "age"  &
-#wait
+echo " [ TASK B1: Sweeping hotspot latencies... ] "
+sweep_latency_hotspot_b1 "none" &
+sweep_latency_hotspot_b1 "age"  &
+wait
 
-#echo " [ TASK B1: Plotting hotspot latencies... ] "
-#plot_latency_b1
-
-
-#echo " [ TASK B1: Sweeping hotspot throughputs... ] "
-#sweep_throughput_b1 "none" &
-#sweep_throughput_b1 "age"  &
-#wait
-
-#echo " [ TASK B1: Plotting hotspot throughputs... ] "
-#plot_througput_b1
+echo " [ TASK B1: Plotting hotspot latencies... ] "
+plot_latency_b1
 
 
-#echo " [ TASK B1: Running hotspot at 0.05... ] "
-#run_hotspot_b1 "none" &
-#run_hotspot_b1 "age"  &
-#wait
+echo " [ TASK B1: Sweeping hotspot throughputs... ] "
+sweep_throughput_b1 "none" &
+sweep_throughput_b1 "age"  &
+wait
 
-#echo " [ TASK B1: Mapping hotspot at 0.05... ] "
-#map_b1
+echo " [ TASK B1: Plotting hotspot throughputs... ] "
+plot_througput_b1
 
-#echo " [ TASK B1: Sweeping UR latencies... ] "
-#sweep_latency_ur_b1 "none" &
-#sweep_latency_ur_b1 "age"  &
-#wait
 
-#echo " [ TASK B1: Plotting UR latencies... ] "
-#plot_latency_ur_b1
+echo " [ TASK B1: Running hotspot at 0.05... ] "
+run_hotspot_b1 "none" &
+run_hotspot_b1 "age"  &
+wait
+
+echo " [ TASK B1: Mapping hotspot at 0.05... ] "
+map_b1
+
+echo " [ TASK B1: Sweeping UR latencies... ] "
+sweep_latency_ur_b1 "none" &
+sweep_latency_ur_b1 "age"  &
+wait
+
+echo " [ TASK B1: Plotting UR latencies... ] "
+plot_latency_ur_b1
