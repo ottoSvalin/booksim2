@@ -108,21 +108,12 @@ plot_buffer_depth(){
 #wait
 #echo " [ TASK A2: Plotting latencies... ] "
 #plot_latency_pipeline
-echo " [ TASK A3 (VC=4): Sweeping latencies... ] "
-sweep_buffer_depth 4 3 & 
-sweep_buffer_depth 4 5 &
-sweep_buffer_depth 4 7 &
-sweep_buffer_depth 4 9 &
+echo " [ TASK A3 (VC=2): Sweeping latencies... ] "
+sweep_buffer_depth 2 3 & 
+sweep_buffer_depth 2 5 &
+sweep_buffer_depth 2 7 &
+sweep_buffer_depth 2 9 &
 wait
-echo " [ TASK A3 (VC=4): Plotting latencies... ] "
-plot_buffer_depth 4
-
-echo " [ TASK A3 (VC=8): Sweeping latencies... ] "
-sweep_buffer_depth 8 3 & 
-sweep_buffer_depth 8 5 &
-sweep_buffer_depth 8 7 &
-sweep_buffer_depth 8 9 &
-wait
-echo " [ TASK A3 (VC=8): Plotting latencies... ] "
-plot_buffer_depth 8
+echo " [ TASK A3 (VC=2): Plotting latencies... ] "
+plot_buffer_depth 2
 
