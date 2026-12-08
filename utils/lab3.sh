@@ -78,6 +78,99 @@ plot_buffer_depth(){
     logs/task_a3_"$NUM_VCS"x9_$TOPOLOGY.log \
     --plot latency --out plots/task_a3_num_vcs-"$NUM_VCS"_$TOPOLOGY.png
 }
+
+sweep_latency_hotspot_b1(){
+  ARBITER=$1
+  SPECULATIVE=1
+  NO_LOOKAHEAD=0
+  NUM_VCS=2
+  VC_BUF_SIZE=5
+  TOPOLOGY="lab3_mesh8x8"
+  LC_ALL=C initial_step=0.0025 \
+    utils/sweep.sh src/booksim runfiles/$TOPOLOGY.cfg \
+    speculative=$SPECULATIVE routing_delay=$NO_LOOKAHEAD \
+    num_vcs=$NUM_VCS vc_buf_size=$VC_BUF_SIZE \
+    traffic="hotspot(0)" sample_period=20000 \
+    priority=$ARBITER \
+    > logs/task_b1_latency_hotspot_"$ARBITER"_$TOPOLOGY.log
+}
+sweep_throughput_b1(){
+  ARBITER=$1
+  SPECULATIVE=1
+  SPECULATIVE=1
+  NO_LOOKAHEAD=0
+  NUM_VCS=2
+  VC_BUF_SIZE=5
+  TOPOLOGY="lab3_mesh8x8"
+  LC_ALL=C \
+    LOADS="0.005 0.01 0.0125 0.015 0.0175 0.02 0.03 0.05" \
+    utils/load_sweep.sh src/booksim runfiles/$TOPOLOGY.cfg \
+    speculative=$SPECULATIVE routing_delay=$NO_LOOKAHEAD \
+    num_vcs=$NUM_VCS vc_buf_size=$VC_BUF_SIZE \
+    traffic="hotspot(0)" sample_period=20000 \
+    priority=$ARBITER \
+    > logs/task_b1_throughput_hotspot_"$ARBITER"_$TOPOLOGY.log
+}
+run_hotspot_b1(){
+  ARBITER=$1
+  SPECULATIVE=1
+  SPECULATIVE=1
+  NO_LOOKAHEAD=0
+  NUM_VCS=2
+  VC_BUF_SIZE=5
+  TOPOLOGY="lab3_mesh8x8"
+  src/booksim runfiles/$TOPOLOGY.cfg \
+    speculative=$SPECULATIVE routing_delay=$NO_LOOKAHEAD \
+    num_vcs=$NUM_VCS vc_buf_size=$VC_BUF_SIZE \
+    traffic="hotspot(0)" sample_period=20000 \
+    injection_rate=0.05 sim_type=throughput \
+    pair_stats=1 stats_out=logs/stats_task_b1_run_"$ARBITER"_"$TOPOLOGY".txt \
+    priority=$ARBITER \
+    > logs/task_b1_run_"$ARBITER"_"$TOPOLOGY".log
+}
+sweep_latency_ur_b1(){
+  ARBITER=$1
+  SPECULATIVE=1
+  SPECULATIVE=1
+  NO_LOOKAHEAD=0
+  NUM_VCS=2
+  VC_BUF_SIZE=5
+  TOPOLOGY="lab3_mesh8x8"
+  LC_ALL=C \
+    utils/sweep.sh src/booksim runfiles/$TOPOLOGY.cfg \
+    speculative=$SPECULATIVE routing_delay=$NO_LOOKAHEAD \
+    num_vcs=$NUM_VCS vc_buf_size=$VC_BUF_SIZE \
+    priority=$ARBITER \
+    > logs/task_b1_latency_ur_"$ARBITER"_$TOPOLOGY.log
+}
+plot_througput_b1(){
+  TOPOLOGY="lab3_mesh8x8"
+  python3 utils/read_stats.py \
+    logs/task_b1_throughput_hotspot_none_$TOPOLOGY.log \
+    logs/task_b1_throughput_hotspot_age_$TOPOLOGY.log \
+    --plot throughput --out plots/b1/task_b1_throughput_hotspot_$TOPOLOGY.png \
+    --min sent
+}
+plot_latency_b1(){
+  TOPOLOGY="lab3_mesh8x8"
+  python3 utils/read_stats.py \
+    logs/task_b1_latency_hotspot_none_$TOPOLOGY.log \
+    logs/task_b1_latency_hotspot_age_$TOPOLOGY.log \
+    --plot latency --out plots/b1/task_b1_latency_hotspot_$TOPOLOGY.png
+}
+plot_latency_ur_b1(){
+  TOPOLOGY="lab3_mesh8x8"
+  python3 utils/read_stats.py \
+    logs/task_b1_latency_ur_none_$TOPOLOGY.log \
+    logs/task_b1_latency_ur_age_$TOPOLOGY.log \
+    --plot latency --out plots/b1/task_b1_latency_ur_$TOPOLOGY.png
+}
+map_b1(){
+  TOPOLOGY="lab3_mesh8x8"
+  python3 utils/fairness.py --map plots/b1/lab3_task_b1_maps.png \
+  "Round-robin"  logs/stats_task_b1_run_none_$TOPOLOGY.txt \
+  "Oldest first" logs/stats_task_b1_run_none_$TOPOLOGY.txt
+}
 #echo " [ TASK A1: Sweeping throughputs... ] "
 #sweep_throughput 1 32 &
 #sweep_throughput 2 16 &
@@ -108,12 +201,48 @@ plot_buffer_depth(){
 #wait
 #echo " [ TASK A2: Plotting latencies... ] "
 #plot_latency_pipeline
-echo " [ TASK A3 (VC=2): Sweeping latencies... ] "
-sweep_buffer_depth 2 3 & 
-sweep_buffer_depth 2 5 &
-sweep_buffer_depth 2 7 &
-sweep_buffer_depth 2 9 &
-wait
-echo " [ TASK A3 (VC=2): Plotting latencies... ] "
-plot_buffer_depth 2
+#echo " [ TASK A3 (VC=2): Sweeping latencies... ] "
+#sweep_buffer_depth 2 3 & 
+#sweep_buffer_depth 2 5 &
+#sweep_buffer_depth 2 7 &
+#sweep_buffer_depth 2 9 &
+#wait
+#echo " [ TASK A3 (VC=2): Plotting latencies... ] "
+#plot_buffer_depth 2
 
+
+
+
+#echo " [ TASK B1: Sweeping hotspot latencies... ] "
+#sweep_latency_hotspot_b1 "none" &
+#sweep_latency_hotspot_b1 "age"  &
+#wait
+
+#echo " [ TASK B1: Plotting hotspot latencies... ] "
+#plot_latency_b1
+
+
+#echo " [ TASK B1: Sweeping hotspot throughputs... ] "
+#sweep_throughput_b1 "none" &
+#sweep_throughput_b1 "age"  &
+#wait
+
+#echo " [ TASK B1: Plotting hotspot throughputs... ] "
+#plot_througput_b1
+
+
+#echo " [ TASK B1: Running hotspot at 0.05... ] "
+#run_hotspot_b1 "none" &
+#run_hotspot_b1 "age"  &
+#wait
+
+#echo " [ TASK B1: Mapping hotspot at 0.05... ] "
+#map_b1
+
+#echo " [ TASK B1: Sweeping UR latencies... ] "
+#sweep_latency_ur_b1 "none" &
+#sweep_latency_ur_b1 "age"  &
+#wait
+
+#echo " [ TASK B1: Plotting UR latencies... ] "
+#plot_latency_ur_b1
