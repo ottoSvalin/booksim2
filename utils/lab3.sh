@@ -257,6 +257,44 @@ sweep_latency_ur_b2(){
     sw_allocator=separable_input_first \
     > logs/task_b1_latency_ur_"$ARBITER"_$TOPOLOGY.log
 }
+sweep_latency_ur_c3(){
+  SW_ALLOC=$1
+  SPECULATIVE=1
+  SPECULATIVE=1
+  NO_LOOKAHEAD=0
+  #NUM_VCS=2
+  NUM_VCS=8
+  VC_BUF_SIZE=5
+  TOPOLOGY="lab3_fly8"
+  LC_ALL=C \
+    utils/sweep.sh src/booksim runfiles/$TOPOLOGY.cfg \
+    speculative=$SPECULATIVE routing_delay=$NO_LOOKAHEAD \
+    num_vcs=$NUM_VCS vc_buf_size=$VC_BUF_SIZE \
+    sw_allocator=$SW_ALLOC \
+    hold_switch_for_packet=0 \
+    > logs/task_c3_latency_"$SW_ALLOC"_$TOPOLOGY.log
+}
+
+sweep_latency_ur_d2(){
+  SW_ALLOC=$1
+  BUFFER_POLICY=$2 #shared/private
+  SPECULATIVE=1
+  NO_LOOKAHEAD=0
+  #NUM_VCS=2
+  NUM_VCS=8
+  #VC_BUF_SIZE=5
+  VC_BUF_SIZE=6
+  TOPOLOGY="lab3_mesh8x88"
+  LC_ALL=C \
+    utils/sweep.sh src/booksim runfiles/$TOPOLOGY.cfg \
+    speculative=$SPECULATIVE routing_delay=$NO_LOOKAHEAD \
+    num_vcs=$NUM_VCS vc_buf_size=$VC_BUF_SIZE \
+    sw_allocator=$SW_ALLOC \
+    buffer_policy=$BUFFER_POLICY \
+    hold_switch_for_packet=0 \
+    > logs/task_c3_latency_"$SW_ALLOC"_$TOPOLOGY.log
+}
+
 
 #echo " [ TASK A1: Sweeping throughputs... ] "
 #sweep_throughput 1 32 &
@@ -335,5 +373,14 @@ sweep_latency_ur_b2(){
 #plot_latency_ur_b1
 
 
-run_hotspot_b2 "my_arb"
-map_b2
+#run_hotspot_b2 "my_arb"
+#map_b2
+
+
+echo " [ TASK C3: Sweeping UR latencies... ] "
+sweep_latency_ur_c3 "islip(1)" &
+sweep_latency_ur_c3 "islip(2)" &
+sweep_latency_ur_c3 "islip(3)" &
+sweep_latency_ur_c3 "islip(4)" &
+wait
+echo " [ TASK C3: Complete! ] "
