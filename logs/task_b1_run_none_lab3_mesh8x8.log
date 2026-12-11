@@ -60,8 +60,8 @@ OVERRIDE Parameter: sim_type=throughput
 OVERRIDE Parameter: pair_stats=1
 OVERRIDE Parameter: stats_out=logs/stats_task_b1_run_none_lab3_mesh8x8.txt
 OVERRIDE Parameter: priority=none
-OVERRIDE Parameter: vc_allocator=separable_input_first
-OVERRIDE Parameter: sw_allocator=separable_input_first
+OVERRIDE Parameter: vc_allocator=separable_input_first(round_robin)
+OVERRIDE Parameter: sw_allocator=separable_input_first(round_robin)
 Class 0:
 Packet latency average = 1556.24
 	minimum = 14
@@ -290,4 +290,4 @@ Injected packet size average = 5.00025 (1 samples)
 Accepted packet size average = 5 (1 samples)
 Hops average = 4.71351 (1 samples)
 results:0,hotspot(0),0,0.01,14,13524.7,120646,14,619.101,59506,6,1488.45,120893,4,4,4,0,0.00312578,0.01045,0,0.003125,0.2,0,0.0156297,0.05225,0,0.015625,1,5.00025,5,4.71351
-Total run time 5.36371
+Total run time 5.35046

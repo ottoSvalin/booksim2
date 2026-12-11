@@ -130,8 +130,8 @@ run_hotspot_b1(){
     injection_rate=0.05 sim_type=throughput \
     pair_stats=1 stats_out=logs/stats_task_b1_run_"$ARBITER"_"$TOPOLOGY".txt \
     priority=$ARBITER \
-    vc_allocator=separable_input_first \
-    sw_allocator=separable_input_first \
+    vc_allocator="separable_input_first(round_robin)" \
+    sw_allocator="separable_input_first(round_robin)" \
     > logs/task_b1_run_"$ARBITER"_"$TOPOLOGY".log
 }
 sweep_latency_ur_b1(){
@@ -233,6 +233,8 @@ run_hotspot_b2(){
     vc_allocator="separable_input_first(my)" \
     sw_allocator="separable_input_first(my)"
     #> logs/task_b2_run_"$ARBITER"_"$TOPOLOGY".log
+
+    # runfiles/lab3_mesh8x8.cfg speculative=1 routing_delay=0 num_vcs=2 vc_buf_size=5 traffic="hotspot(0)" sample_period=20000 injection_rate=0.05 sim_type=throughput pair_stats=1 stats_out=logs/stats_task_b2_run_my_arb_lab3_mesh8x8.txt priority="hop_count" vc_allocator="separable_input_first(my)" sw_allocator="separable_input_first(my)"
 }
 map_b2(){
   TOPOLOGY="lab3_mesh8x8"
@@ -276,23 +278,73 @@ sweep_latency_ur_c3(){
 }
 
 sweep_latency_ur_d2(){
-  SW_ALLOC=$1
+  #VC_BUF_SIZE=5
+  VC_BUF_SIZE=$1 # max: t_crt = 6
   BUFFER_POLICY=$2 #shared/private
   SPECULATIVE=1
   NO_LOOKAHEAD=0
-  #NUM_VCS=2
   NUM_VCS=8
-  #VC_BUF_SIZE=5
-  VC_BUF_SIZE=6
-  TOPOLOGY="lab3_mesh8x88"
+  TOPOLOGY="lab3_mesh8x8"
   LC_ALL=C \
     utils/sweep.sh src/booksim runfiles/$TOPOLOGY.cfg \
     speculative=$SPECULATIVE routing_delay=$NO_LOOKAHEAD \
     num_vcs=$NUM_VCS vc_buf_size=$VC_BUF_SIZE \
-    sw_allocator=$SW_ALLOC \
     buffer_policy=$BUFFER_POLICY \
-    hold_switch_for_packet=0 \
-    > logs/task_c3_latency_"$SW_ALLOC"_$TOPOLOGY.log
+    > logs/task_d2_ur_"$BUFFER_POLICY"_"$VC_BUF_SIZE"_$TOPOLOGY.log
+
+  echo "[COMPLETED] {VC_BUF_SIZE=$VC_BUF_SIZE, BUFFER_POLICY=$BUFFER_POLICY}"
+}
+plot_latency_ur_d2(){
+  TOPOLOGY="lab3_mesh8x8"
+  python3 utils/read_stats.py \
+    logs/task_d2_ur_private_6_$TOPOLOGY.log \
+    logs/task_d2_ur_private_5_$TOPOLOGY.log \
+    logs/task_d2_ur_private_4_$TOPOLOGY.log \
+    logs/task_d2_ur_private_3_$TOPOLOGY.log \
+    logs/task_d2_ur_private_2_$TOPOLOGY.log \
+    logs/task_d2_ur_private_1_$TOPOLOGY.log \
+    logs/task_d2_ur_shared_6_$TOPOLOGY.log \
+    logs/task_d2_ur_shared_5_$TOPOLOGY.log \
+    logs/task_d2_ur_shared_4_$TOPOLOGY.log \
+    logs/task_d2_ur_shared_3_$TOPOLOGY.log \
+    logs/task_d2_ur_shared_2_$TOPOLOGY.log \
+    logs/task_d2_ur_shared_1_$TOPOLOGY.log \
+    --plot latency --out plots/b1/task_d2_latency_ur_$TOPOLOGY.png
+}
+sweep_latency_transpose_d2(){
+  #VC_BUF_SIZE=5
+  VC_BUF_SIZE=$1 # max: t_crt = 6
+  BUFFER_POLICY=$2 #shared/private
+  SPECULATIVE=1
+  NO_LOOKAHEAD=0
+  NUM_VCS=2
+  TOPOLOGY="lab3_mesh8x8"
+  TRAFFIC="transpose"
+  LC_ALL=C initial_step=0.02 \
+    utils/sweep.sh src/booksim runfiles/$TOPOLOGY.cfg \
+    speculative=$SPECULATIVE routing_delay=$NO_LOOKAHEAD \
+    num_vcs=$NUM_VCS vc_buf_size=$VC_BUF_SIZE \
+    traffic=$TRAFFIC buffer_policy=$BUFFER_POLICY \
+    > logs/task_d2_transpose_"$BUFFER_POLICY"_"$VC_BUF_SIZE"_$TOPOLOGY.log
+
+  echo "[COMPLETED] {VC_BUF_SIZE=$VC_BUF_SIZE, BUFFER_POLICY=$BUFFER_POLICY}"
+}
+plot_latency_transpose_d2(){
+  TOPOLOGY="lab3_mesh8x8"
+  python3 utils/read_stats.py \
+    logs/task_d2_transpose_private_6_$TOPOLOGY.log \
+    logs/task_d2_transpose_private_5_$TOPOLOGY.log \
+    logs/task_d2_transpose_private_4_$TOPOLOGY.log \
+    logs/task_d2_transpose_private_3_$TOPOLOGY.log \
+    logs/task_d2_transpose_private_2_$TOPOLOGY.log \
+    logs/task_d2_transpose_private_1_$TOPOLOGY.log \
+    logs/task_d2_transpose_shared_6_$TOPOLOGY.log \
+    logs/task_d2_transpose_shared_5_$TOPOLOGY.log \
+    logs/task_d2_transpose_shared_4_$TOPOLOGY.log \
+    logs/task_d2_transpose_shared_3_$TOPOLOGY.log \
+    logs/task_d2_transpose_shared_2_$TOPOLOGY.log \
+    logs/task_d2_transpose_shared_1_$TOPOLOGY.log \
+    --plot latency --out plots/b1/task_d2_latency_transpose_$TOPOLOGY.png
 }
 
 
@@ -363,7 +415,7 @@ sweep_latency_ur_d2(){
 #
 #echo " [ TASK B1: Mapping hotspot at 0.05... ] "
 #map_b1
-#
+
 #echo " [ TASK B1: Sweeping UR latencies... ] "
 #sweep_latency_ur_b1 "none" &
 #sweep_latency_ur_b1 "age"  &
@@ -373,14 +425,61 @@ sweep_latency_ur_d2(){
 #plot_latency_ur_b1
 
 
-#run_hotspot_b2 "my_arb"
-#map_b2
+run_hotspot_b2 "my_arb"
+map_b2
 
 
-echo " [ TASK C3: Sweeping UR latencies... ] "
-sweep_latency_ur_c3 "islip(1)" &
-sweep_latency_ur_c3 "islip(2)" &
-sweep_latency_ur_c3 "islip(3)" &
-sweep_latency_ur_c3 "islip(4)" &
-wait
-echo " [ TASK C3: Complete! ] "
+#echo " [ TASK C3: Sweeping UR latencies... ] "
+#sweep_latency_ur_c3 "islip(1)" &
+#sweep_latency_ur_c3 "islip(2)" &
+#sweep_latency_ur_c3 "islip(3)" &
+#sweep_latency_ur_c3 "islip(4)" &
+#sweep_latency_ur_c3 "max_size" &
+#wait
+#echo " [ TASK C3: Complete! ] "
+
+#echo " [ TASK D2: Sweeping UR latencies... (1/3)] "
+#sweep_latency_ur_d2 6 "private" &
+#sweep_latency_ur_d2 5 "private" &
+#sweep_latency_ur_d2 4 "private" &
+#sweep_latency_ur_d2 3 "private" &
+#wait
+#echo " [ TASK D2: Sweeping UR latencies... (2/3)] "
+#sweep_latency_ur_d2 2 "private" &
+#sweep_latency_ur_d2 1 "private" &
+#
+#sweep_latency_ur_d2 6 "shared" &
+#sweep_latency_ur_d2 5 "shared" &
+#wait
+#echo " [ TASK D2: Sweeping UR latencies... (3/3)] "
+#sweep_latency_ur_d2 4 "shared" &
+#sweep_latency_ur_d2 3 "shared" &
+#sweep_latency_ur_d2 2 "shared" &
+#sweep_latency_ur_d2 1 "shared" &
+#wait
+#echo " [ TASK D2: Plotting UR latencies... ] "
+#plot_latency_ur_d2
+
+#echo " [ TASK D2: Sweeping Transpose latencies... (1/3)] "
+#sweep_latency_transpose_d2 6 "private"  &
+#sweep_latency_transpose_d2 5 "private" &
+#sweep_latency_transpose_d2 4 "private" &
+#sweep_latency_transpose_d2 3 "private" &
+#wait
+#echo " [ TASK D2: Sweeping Transpose latencies... (2/3)] "
+#sweep_latency_transpose_d2 2 "private" &
+#sweep_latency_transpose_d2 1 "private" &
+#
+#sweep_latency_transpose_d2 6 "shared" &
+#sweep_latency_transpose_d2 5 "shared" &
+#wait
+#echo " [ TASK D2: Sweeping Transpose latencies... (3/3)] "
+#sweep_latency_transpose_d2 4 "shared" &
+#sweep_latency_transpose_d2 3 "shared" &
+#sweep_latency_transpose_d2 2 "shared" &
+#sweep_latency_transpose_d2 1 "shared" &
+#wait
+#echo " [ TASK D2: Plotting Transpose latencies... ] "
+#plot_latency_transpose_d2
+#
+#echo " [ TASK D2: Complete! ] "

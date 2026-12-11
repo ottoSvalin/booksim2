@@ -36,6 +36,7 @@
 #include <limits>
 
 #include <cstdio>
+#include <cassert>
 #include "random_utils.hpp"
 
 using namespace std ;
@@ -76,16 +77,47 @@ void MyArbiter::AddRequest( int input, int id, int pri )
 int MyArbiter::Arbitrate( int* id, int* pri ) {
   
   // pri == hopcount
-
-  for(int i = 0; i < _num_reqs; i++){
-    printf("id[%i]=%i, pri[%i]=%i\n", i, id[i], i, pri[i]);
-
-  }
-  printf("\n");
-
-
-  _selected = _best_input;
   
+  printf("[MY ARB] ENTERED\n");
+
+  _selected = -1;
+
+
+  int tot_hops = 0;
+
+  for(int i = 0; i < _size; i++){
+    if(!_request[i].valid)
+      continue;
+
+    tot_hops += _request[i].pri;
+  }
+
+  printf("[MY ARB] L1\n");
+
+  int winning_ticket = RandomInt(tot_hops-1);
+  
+  int base = 0;
+
+  printf("[MY ARB] L2\n");
+
+  for(int i = 0; i < _size; i++){
+    if(!_request[i].valid)
+      continue;
+    
+    printf("[MY ARB] L3-%i\n",i);
+
+    if(base + _request[i].pri < winning_ticket){
+      _selected = i;
+      break;
+    }
+    base += _request[i].pri;
+  }
+
+
+  assert(_selected != -1);
+
+  printf("[MY ARB] EXIT\n");
+
   return Arbiter::Arbitrate(id, pri);
 
   /*

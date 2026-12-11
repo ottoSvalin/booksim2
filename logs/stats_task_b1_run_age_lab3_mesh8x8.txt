@@ -8,10 +8,10 @@
 %sim_type = 'throughput';
 %spec_sw_allocator = 'prio';
 %stats_out = 'logs/stats_task_b1_run_age_lab3_mesh8x8.txt';
-%sw_allocator = 'separable_input_first';
+%sw_allocator = 'separable_input_first(round_robin)';
 %topology = 'mesh';
 %traffic = 'hotspot(0)';
-%vc_allocator = 'separable_input_first';
+%vc_allocator = 'separable_input_first(round_robin)';
 %alloc_iters = 1;
 %batch_count = 1;
 %batch_size = 1000;
