@@ -7,7 +7,7 @@
  Redistribution and use in source and binary forms, with or without
  modification, are permitted provided that the following conditions are met:
 
- Redistributions of source code must retain the above copyright notice, this 
+ Redistributions of source code must retain the above copyright notice, this
  list of conditions and the following disclaimer.
  Redistributions in binary form must reproduce the above copyright notice, this
  list of conditions and the following disclaimer in the documentation and/or
@@ -15,7 +15,7 @@
 
  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
  ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE 
+ WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
  ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
@@ -32,13 +32,13 @@
 // ----------------------------------------------------------------------
 
 #include "my_arb.hpp"
+#include <cmath>
 #include <iostream>
 #include <limits>
-#include <cmath>
 
 #include "random_utils.hpp"
 
-using namespace std ;
+using namespace std;
 
 // Use this arbiter with priority = hop_count, so pri is the number of hops
 // the packet has already travelled.
@@ -51,84 +51,79 @@ using namespace std ;
 // number of flows that merge at an output in the hotspot experiment.
 static const double WEIGHT_BASE = 3.0;
 
-static double GetWeight( int pri )
-{
+static double GetWeight(int pri) {
   // Speculative requests have the lowest priority; they only compete when
   // there is no normal request.
-  if ( pri < 0 )
+  if (pri < 0)
     return 0.0;
 
-  return pow( WEIGHT_BASE, (double)pri );
+  return pow(WEIGHT_BASE, (double)pri);
 }
 
-MyArbiter::MyArbiter( Module *parent, const string &name,
-				      int size ) 
-  : Arbiter( parent, name, size ), _pointer( 0 ) {
-}
+MyArbiter::MyArbiter(Module *parent, const string &name, int size)
+    : Arbiter(parent, name, size), _pointer(0) {}
 
-void MyArbiter::PrintState() const  {
-  cout << "Distance-based probabilistic priority pointer: " << endl ;
-  cout << "  _pointer = " << _pointer << endl ;
+void MyArbiter::PrintState() const {
+  cout << "Distance-based probabilistic priority pointer: " << endl;
+  cout << "  _pointer = " << _pointer << endl;
 }
 
 void MyArbiter::UpdateState() {
-  if ( _selected > -1 )
-    _pointer = ( _selected + 1 ) % _size ;
+  if (_selected > -1)
+    _pointer = (_selected + 1) % _size;
 }
 
-void MyArbiter::AddRequest( int input, int id, int pri )
-{
+void MyArbiter::AddRequest(int input, int id, int pri) {
   Arbiter::AddRequest(input, id, pri);
 }
 
-int MyArbiter::Arbitrate( int* id, int* pri ) {
+int MyArbiter::Arbitrate(int *id, int *pri) {
   double total = 0.0;
 
-  for ( int input = 0; input < _size; ++input ) {
-    if ( _request[input].valid )
-      total += GetWeight( _request[input].pri );
+  for (int input = 0; input < _size; ++input) {
+    if (_request[input].valid)
+      total += GetWeight(_request[input].pri);
   }
 
   _best_input = -1;
 
-  if ( total > 0.0 ) {
+  if (total > 0.0) {
     // Pick one of the normal requests with probability proportional to its
     // weight.
     double ticket = RandomFloat() * total;
-    for ( int input = 0; input < _size; ++input ) {
-      if ( !_request[input].valid )
-	continue;
+    for (int input = 0; input < _size; ++input) {
+      if (!_request[input].valid)
+        continue;
 
-      double w = GetWeight( _request[input].pri );
-      if ( w <= 0.0 )
-	continue;
+      double w = GetWeight(_request[input].pri);
+      if (w <= 0.0)
+        continue;
 
       ticket -= w;
-      if ( ticket < 0.0 ) {
-	_best_input = input;
-	break;
+      if (ticket < 0.0) {
+        _best_input = input;
+        break;
       }
     }
 
     // Guard against floating-point round-off at a boundary: if no request
     // was picked above, take the last one with a non-zero weight.
-    if ( _best_input == -1 ) {
-      for ( int input = 0; input < _size; ++input ) {
-	if ( _request[input].valid && (GetWeight( _request[input].pri ) > 0.0) )
-	  _best_input = input;
+    if (_best_input == -1) {
+      for (int input = 0; input < _size; ++input) {
+        if (_request[input].valid && (GetWeight(_request[input].pri) > 0.0))
+          _best_input = input;
       }
     }
   } else {
     // Only speculative requests are present: choose among them in
     // round-robin order.
-    for ( int input = 0; input < _size; ++input ) {
-      if ( !_request[input].valid )
-	continue;
+    for (int input = 0; input < _size; ++input) {
+      if (!_request[input].valid)
+        continue;
 
-      if ( (_best_input == -1) ||
-	   (((input - _pointer + _size) % _size) <
-	    ((_best_input - _pointer + _size) % _size)) ) {
-	_best_input = input;
+      if ((_best_input == -1) || (((input - _pointer + _size) % _size) <
+                                  ((_best_input - _pointer + _size) % _size))) {
+        _best_input = input;
       }
     }
   }
@@ -138,8 +133,7 @@ int MyArbiter::Arbitrate( int* id, int* pri ) {
   return Arbiter::Arbitrate(id, pri);
 }
 
-void MyArbiter::Clear()
-{
+void MyArbiter::Clear() {
   _highest_pri = numeric_limits<int>::min();
   _best_input = -1;
   Arbiter::Clear();
