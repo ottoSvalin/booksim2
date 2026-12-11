@@ -35,12 +35,7 @@
 #include <iostream>
 #include <limits>
 
-#include <cstdio>
-#include <cassert>
-#include "random_utils.hpp"
-
 using namespace std ;
-
 
 MyArbiter::MyArbiter( Module *parent, const string &name,
 				      int size ) 
@@ -48,122 +43,33 @@ MyArbiter::MyArbiter( Module *parent, const string &name,
 }
 
 void MyArbiter::PrintState() const  {
-  cout << "[MyArbiter] Round Robin Priority Pointer: " << endl ;
+  cout << "Round Robin Priority Pointer: " << endl ;
   cout << "  _pointer = " << _pointer << endl ;
 }
 
 void MyArbiter::UpdateState() {
   // update priority matrix using last grant
-//  if (my_state == RR) {
-//
-//    if ( _selected > -1 ) 
-//      _pointer = ( _selected + 1 ) % _size ;
-//
-//  }
-//
+  if ( _selected > -1 ) 
+    _pointer = ( _selected + 1 ) % _size ;
 }
-
 
 void MyArbiter::AddRequest( int input, int id, int pri )
 {
-
-  //_num_req
-
-  _best_input = input;
-
+  if(!_request[input].valid || (_request[input].pri < pri)) {
+    if((_num_reqs == 0) || 
+       Supersedes(input, pri, _best_input, _highest_pri, _pointer,_size )) {
+      _highest_pri = pri;
+      _best_input = input;
+    }
+  }
   Arbiter::AddRequest(input, id, pri);
 }
 
 int MyArbiter::Arbitrate( int* id, int* pri ) {
   
-  // pri == hopcount
+  _selected = _best_input;
   
-  printf("[MY ARB] ENTERED\n");
-
-  _selected = -1;
-
-
-  int tot_hops = 0;
-
-  for(int i = 0; i < _size; i++){
-    if(!_request[i].valid)
-      continue;
-
-    tot_hops += _request[i].pri;
-  }
-
-  printf("[MY ARB] L1\n");
-
-  int winning_ticket = RandomInt(tot_hops-1);
-  
-  int base = 0;
-
-  printf("[MY ARB] L2\n");
-
-  for(int i = 0; i < _size; i++){
-    if(!_request[i].valid)
-      continue;
-    
-    printf("[MY ARB] L3-%i\n",i);
-
-    if(base + _request[i].pri < winning_ticket){
-      _selected = i;
-      break;
-    }
-    base += _request[i].pri;
-  }
-
-
-  assert(_selected != -1);
-
-  printf("[MY ARB] EXIT\n");
-
   return Arbiter::Arbitrate(id, pri);
-
-  /*
-   *
-   *  // avoid running arbiter if it has not recevied at least two requests
-  // (in this case, requests and grants are identical)
-  if ( _num_reqs < 2 ) {
-    
-    _selected = _last_req ;
-    
-  } else {
-    
-    _selected = -1 ;
-
-    for ( int input = 0 ; input < _size ; input++ ) {
-      if(_request[input].valid) {
-	
-	bool grant = true;
-	for ( int i = 0 ; i < _size ; i++ ) {
-	  if ( _request[i].valid &&
-	       ( ( ( _request[i].pri == _request[input].pri ) &&
-		   _matrix[i][input]) ||
-		 ( _request[i].pri > _request[input].pri )
-		 ) ) {
-	    grant = false ;
-	    break ;
-	  }
-	}
-	
-	if ( grant ) {
-	  _selected = input ;
-	  break ; 
-	}
-      }
-      
-    }
-  }
-    
-  return Arbiter::Arbitrate(id, pri);
-   *
-   *
-   *
-   *
-   *
-   *
-   * */
 }
 
 void MyArbiter::Clear()

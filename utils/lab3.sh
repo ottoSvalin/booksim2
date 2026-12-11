@@ -177,7 +177,7 @@ map_b1(){
   TOPOLOGY="lab3_mesh8x8"
   python3 utils/fairness.py --map plots/b1/lab3_task_b1_maps.png \
   "Round-robin"  logs/stats_task_b1_run_none_$TOPOLOGY.txt \
-  "Oldest first" logs/stats_task_b1_run_none_$TOPOLOGY.txt
+  "Oldest first" logs/stats_task_b1_run_age_$TOPOLOGY.txt # bug here
 }
 sweep_latency_hotspot_b2(){
   ARBITER=$1
