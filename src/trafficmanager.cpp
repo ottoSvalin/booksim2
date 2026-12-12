@@ -353,6 +353,13 @@ TrafficManager::TrafficManager( const Configuration &config, const vector<Networ
 
     _include_queuing = config.GetInt( "include_queuing" );
 
+
+    // DAT575
+    _token_rho   = config.GetFloat("token_rho");
+    _token_sigma = config.GetFloat("token_sigma");
+    _token_bucket.assign(_nodes, _token_sigma); // each NI starts full
+     
+
     _print_csv_results = config.GetInt( "print_csv_results" );
     _deadlock_warn_timeout = config.GetInt( "deadlock_warn_timeout" );
 
@@ -953,6 +960,16 @@ void TrafficManager::_Inject(){
 
 void TrafficManager::_Step( )
 {
+    // DAT575: Refill token buckets once per cycle (one bucket per NI).
+    if(_token_rho >= 0.0 && _token_sigma >= 0.0) {
+        for(int n = 0; n < _nodes; ++n) {
+            _token_bucket[n] += _token_rho;
+            if(_token_bucket[n] > _token_sigma) {
+                _token_bucket[n] = _token_sigma;
+            }
+        }
+    }
+
     bool flits_in_flight = false;
     for(int c = 0; c < _classes; ++c) {
         flits_in_flight |= !_total_in_flight_flits[c].empty();
@@ -1053,6 +1070,13 @@ void TrafficManager::_Step( )
 
                 if(f && (f->pri >= cf->pri)) {
                     continue;
+                }
+
+                // DAT575: Token bucket: a class 0 head packet needs enough tokens to enter the network.
+                if(_token_rho >= 0.0 && _token_sigma >= 0.0 && c == 0 && cf->head && cf->vc == -1) {
+                    if(_token_bucket[n] < (double)pp.size()) {
+                        continue;
+                    }
                 }
 
                 if(cf->head && cf->vc == -1) { // Find first available VC
@@ -1184,6 +1208,11 @@ void TrafficManager::_Step( )
 
                     dest_buf->TakeBuffer(f->vc);
                     _last_vc[n][subnet][c] = f->vc;
+
+                    // DAT575: Spend tokens when the class 0 head flit actually leaves the NI.
+                    if(_token_rho >= 0.0 && _token_sigma >= 0.0 && c == 0) {
+                        _token_bucket[n] -= (double)(_partial_packets[n][c].size());
+                    }
                 }
 	
                 _last_class[n][subnet] = c;

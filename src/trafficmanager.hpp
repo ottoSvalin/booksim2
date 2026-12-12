@@ -113,6 +113,12 @@ protected:
   vector<vector<bool> > _qdrained;
   vector<vector<list<Flit *> > > _partial_packets;
 
+  // ============ Token bucket (class 0 regulator) ============
+
+  double _token_rho;
+  double _token_sigma;
+  vector<double> _token_bucket;
+
   vector<map<int, Flit *> > _total_in_flight_flits;
   vector<map<int, Flit *> > _measured_in_flight_flits;
   vector<map<int, Flit *> > _retired_packets;

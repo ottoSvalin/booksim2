@@ -182,6 +182,10 @@ BookSimConfig::BookSimConfig( )
   _float_map["burst_beta"]  = 0.5; // burst length
   _float_map["burst_r1"] = -1.0; // burst rate
 
+  // Token bucket (class 0 regulator); off when negative
+  _float_map["token_rho"] = -1.0;
+  _float_map["token_sigma"] = -1.0;
+
   AddStrField( "priority", "none" );  // message priorities
 
   _int_map["batch_size"] = 1000;
